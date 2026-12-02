@@ -113,14 +113,16 @@ def install_fakes(user):
     conn = types.ModuleType("mysql.connector")
     conn.Error = type("Error", (Exception,), {})
     conn.connect = MagicMock()
+    conn.pooling = types.ModuleType("mysql.connector.pooling"); conn.pooling.MySQLConnectionPool = MagicMock()
     pkg = types.ModuleType("mysql"); pkg.connector = conn
     sys.modules["mysql"], sys.modules["mysql.connector"] = pkg, conn
+    sys.modules["mysql.connector.pooling"] = conn.pooling
+    sys.modules["altair"] = MagicMock()  # charts are drawn with Altair
     for m in [m for m in sys.modules if m.split(".")[0] in ("pages", "utils", "database", "config")]:
         del sys.modules[m]
     import database.connection as c
-    for fn in ("fetch_all",):
-        setattr(c, fn, fake_rows)
-    c.fetch_one = lambda sql, params=None: fake_rows(sql)[0]
+    c.fetch_all = lambda sql, params=None, cached=True: fake_rows(sql, params)
+    c.fetch_one = lambda sql, params=None, cached=True: fake_rows(sql)[0]
     c.execute = lambda *a, **k: (1, 1)
     c.execute_many = lambda *a, **k: 1
     class Cur(MagicMock):

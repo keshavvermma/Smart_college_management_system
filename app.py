@@ -26,19 +26,20 @@ ui.inject_css()
 def login_page():
     left, middle, right = st.columns([1, 2, 1])
     with middle:
-        if LOGO_PATH.exists():
-            st.image(str(LOGO_PATH), width=90)
-        st.title(f"🎓 {COLLEGE_NAME}")
-        st.caption(APP_TITLE)
+        st.markdown(
+            f'<div class="login-hero"><h1>🎓 {COLLEGE_NAME}</h1><p>{APP_TITLE}</p></div>',
+            unsafe_allow_html=True,
+        )
         if st.session_state.get("flash_login"):
             st.warning(st.session_state.pop("flash_login"))
         with st.form("login_form"):
             username = st.text_input("Username")
             password = st.text_input("Password", type="password")
-            submitted = st.form_submit_button("🔐 Login", type="primary")
+            submitted = st.form_submit_button("🔐 Login", type="primary", use_container_width=True)
         if submitted:
             try:
-                ok, message = auth.login(username, password)
+                with st.spinner("Signing you in..."):
+                    ok, message = auth.login(username, password)
             except Exception as err:  # most often: MySQL is not running or .env is wrong
                 st.error(f"Cannot reach the database. Check MySQL and your .env file.\n\nDetails: {err}")
                 return
