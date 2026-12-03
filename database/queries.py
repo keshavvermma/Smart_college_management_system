@@ -382,10 +382,15 @@ def attendance_history(student_id, limit=40):
 
 
 def attendance_monthly_trend():
+    # The month is computed in a subquery and then grouped by its alias, so the query also
+    # works when MySQL runs with ONLY_FULL_GROUP_BY (the default on most cloud databases).
     return fetch_all(
-        """SELECT CONCAT(YEAR(`date`), '-', LPAD(MONTH(`date`), 2, '0')) AS month,
-                  ROUND(100 * SUM(CASE WHEN status = 'Present' THEN 1 ELSE 0 END) / COUNT(*), 2) AS attendance
-           FROM attendance GROUP BY YEAR(`date`), MONTH(`date`) ORDER BY YEAR(`date`), MONTH(`date`)"""
+        """SELECT month,
+                  ROUND(100 * SUM(is_present) / COUNT(*), 2) AS attendance
+           FROM (SELECT CONCAT(YEAR(`date`), '-', LPAD(MONTH(`date`), 2, '0')) AS month,
+                        CASE WHEN status = 'Present' THEN 1 ELSE 0 END AS is_present
+                 FROM attendance) AS monthly
+           GROUP BY month ORDER BY month"""
     )
 
 
