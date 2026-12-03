@@ -18,11 +18,14 @@ def get_user_by_username(username):
     return fetch_one(
         "SELECT user_id, username, password_hash, role, ref_id FROM users WHERE username = %s",
         (username,),
+        cached=False,
     )
 
 
 def get_user_by_id(user_id):
-    return fetch_one("SELECT user_id, username, password_hash, role, ref_id FROM users WHERE user_id = %s", (user_id,))
+    return fetch_one(
+        "SELECT user_id, username, password_hash, role, ref_id FROM users WHERE user_id = %s", (user_id,), cached=False
+    )
 
 
 def update_password(user_id, new_hash):

@@ -1,5 +1,4 @@
 """pages/admin_dashboard.py - overview cards and charts for the administrator."""
-import pandas as pd
 import streamlit as st
 
 from database import queries
@@ -37,12 +36,12 @@ def render():
         st.subheader("Students per department")
         data = queries.dept_student_counts()
         if data:
-            st.bar_chart(pd.DataFrame(data).set_index("department"))
+            ui.bar_chart(data, "department", "students")
     with right:
         st.subheader("Average attendance by department (%)")
         data = queries.dept_attendance()
         if data:
-            st.bar_chart(pd.DataFrame(data).set_index("department"))
+            ui.bar_chart(data, "department", "attendance")
         else:
             st.info("No attendance recorded yet.")
 
@@ -51,14 +50,14 @@ def render():
         st.subheader("Average marks by department (%)")
         data = queries.dept_avg_marks()
         if data:
-            st.bar_chart(pd.DataFrame(data).set_index("department"))
+            ui.bar_chart(data, "department", "average_marks")
         else:
             st.info("No marks entered yet.")
     with right:
         st.subheader("Monthly attendance trend (%)")
         data = queries.attendance_monthly_trend()
         if data:
-            st.line_chart(pd.DataFrame(data).set_index("month"))
+            ui.line_chart(data, "month", "attendance")
         else:
             st.info("No attendance recorded yet.")
 
