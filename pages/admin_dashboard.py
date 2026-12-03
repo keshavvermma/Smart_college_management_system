@@ -55,10 +55,14 @@ def render():
             st.info("No marks entered yet.")
     with right:
         st.subheader("Monthly attendance trend (%)")
-        data = queries.attendance_monthly_trend()
+        try:
+            data = queries.attendance_monthly_trend()
+        except Exception as err:  # one failing chart must not break the whole dashboard
+            data = None
+            st.warning(f"Monthly trend could not be loaded: {err}")
         if data:
             ui.line_chart(data, "month", "attendance")
-        else:
+        elif data is not None:
             st.info("No attendance recorded yet.")
 
     st.divider()
